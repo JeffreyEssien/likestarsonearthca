@@ -1,0 +1,153 @@
+// Prisma Schema — Ready for PostgreSQL when live DB credentials are connected.
+// Currently mirrored 1-to-1 by src/server/db/store.ts (JSON adapter).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String            @id @default(cuid())
+  fullName       String
+  email          String            @unique
+  passwordHash   String?
+  googleId       String?           @unique
+  phone          String?
+  country        String?           @default("Canada")
+  streetAddress  String?
+  city           String?           @default("Bedford")
+  province       String?           @default("Nova Scotia")
+  postalCode     String?
+  playCredits    Int               @default(0)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  familyMembers  FamilyMember[]
+  bookings       Booking[]
+  enrollments    ClubEnrollment[]
+  membership     Membership?
+  receipts       PurchaseReceipt[]
+  documents      DocumentConsent[]
+}
+
+model FamilyMember {
+  id            String   @id @default(cuid())
+  userId        String
+  relationship  String
+  firstName     String
+  lastName      String
+  preferredName String?
+  pronouns      String?
+  dob           String?
+  email         String?
+  phone         String?
+  createdAt     DateTime @default(now())
+
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SessionSlot {
+  id          String    @id @default(cuid())
+  programId   String    // sensory-play | enrichment-club | therapeutic-support
+  title       String
+  dateIso     String
+  dateLabel   String
+  timeLabel   String
+  capacity    Int
+  bookedCount Int       @default(0)
+  basePrice   Float
+
+  bookings    Booking[]
+}
+
+model Booking {
+  id            String      @id @default(cuid())
+  userId        String?
+  slotId        String?
+  programId     String
+  title         String
+  durationLabel String
+  dateLabel     String
+  timeLabel     String
+  participants  Int         @default(1)
+  contactName   String
+  contactEmail  String
+  contactPhone  String?
+  sensoryNotes  String?
+  subtotal      Float
+  discount      Float       @default(0)
+  hst           Float
+  total         Float
+  paymentMethod String      // card | credit | membership | clinician
+  status        String      @default("current") // current | past | cancelled
+  createdAt     DateTime    @default(now())
+
+  user          User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  slot          SessionSlot? @relation(fields: [slotId], references: [id], onDelete: SetNull)
+}
+
+model ClubEnrollment {
+  id              String   @id @default(cuid())
+  userId          String
+  clubName        String
+  participantName String
+  joinedAt        DateTime @default(now())
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Membership {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  planName      String   @default("Sensory Play & Exploration Membership")
+  status        String   @default("active") // active | paused | cancelled
+  quantity      Int      @default(1)
+  biweeklyPrice Float    @default(49.99)
+  whoFor        String?
+  starName      String?
+  startedAt     DateTime @default(now())
+
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PurchaseReceipt {
+  id            String   @id @default(cuid())
+  userId        String?
+  transactionId String
+  item          String
+  subtotal      Float
+  hst           Float
+  total         Float
+  amountLabel   String
+  method        String
+  createdAt     DateTime @default(now())
+
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model DocumentConsent {
+  id        String   @id @default(cuid())
+  userId    String
+  docType   String   // liability_waiver | media_release
+  status    String   // pending | accepted | declined
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, docType])
+}
+
+model ContactMessage {
+  id              String   @id @default(cuid())
+  topic           String
+  name            String
+  participantName String?
+  email           String
+  phone           String?
+  message         String
+  createdAt       DateTime @default(now())
+}

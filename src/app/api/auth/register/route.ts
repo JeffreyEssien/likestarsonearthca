@@ -1,0 +1,63 @@
+import { NextResponse } from "next/server";
+import { setSessionCookie } from "@/server/auth/session";
+import { hashPassword } from "@/server/db/seed";
+import { makeId, mutateDb, sanitizeUser } from "@/server/db/store";
+import { sendEmail } from "@/server/services/mailer";
+
+export async function POST(request: Request) {
+  try {
+    const body = (await request.json()) as {
+      fullName?: string;
+      email?: string;
+      password?: string;
+      phone?: string;
+    };
+    const fullName = body.fullName?.trim();
+    const email = body.email?.trim().toLowerCase();
+    const password = body.password || "";
+
+    if (!fullName || !email || password.length < 8) {
+      return NextResponse.json(
+        { error: "Full name, valid email, and password (8+ chars) are required." },
+        { status: 400 }
+      );
+    }
+
+    const created = await mutateDb((db) => {
+      if (db.users.some((u) => u.email.toLowerCase() === email)) {
+        return null;
+      }
+      const now = new Date().toISOString();
+      const user = {
+        id: makeId("usr"),
+        fullName,
+        email,
+        passwordHash: hashPassword(password),
+        phone: body.phone?.trim() || undefined,
+        country: "Canada",
+        city: "Bedford",
+        province: "Nova Scotia",
+        playCredits: 0,
+        createdAt: now,
+        updatedAt: now,
+      };
+      db.users.push(user);
+      return sanitizeUser(user);
+    });
+
+    if (!created) {
+      return NextResponse.json({ error: "An account with that email already exists." }, { status: 409 });
+    }
+
+    await setSessionCookie(created.id);
+    await sendEmail({
+      to: created.email,
+      subject: "Welcome to Like Stars on Earth",
+      body: `Hi ${created.fullName}, your Participant Portal account is ready.`,
+    });
+
+    return NextResponse.json({ user: created }, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: "Registration failed." }, { status: 400 });
+  }
+}

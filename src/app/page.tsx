@@ -1,69 +1,117 @@
 import Image from "next/image";
+import Link from "next/link";
+import { HalftoneRing } from "@/components/layout/StarburstIcon";
+import { Reveal } from "@/components/motion/Reveal";
+import { HomeBelongBand } from "@/components/sections/HomeBelongBand";
+import { HomeEventsBand } from "@/components/sections/HomeEventsBand";
+import { HomeHeroBands } from "@/components/sections/HomeHeroBands";
+import { HomeStoriesBand } from "@/components/sections/HomeStoriesBand";
+import { HOME_PROGRAMS } from "@/data/homepage";
+import { cn } from "@/lib/cn";
 
-export default function Home() {
+const TONE_CLASSES = {
+  gold: "bg-accent-gold text-on-accent-gold",
+  coral: "bg-accent-coral text-on-accent-coral",
+  teal: "bg-accent-teal text-on-accent-teal",
+};
+
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="flex-1">
+      {/* Bands 1–4: Alternating 25%/75% & 75%/25% Photo + Color Split Blocks */}
+      <HomeHeroBands />
+
+      {/* Band 5: Centered Mission Statement with Left-Bleed Dotted Halftone Ring */}
+      <section
+        id="here"
+        className="bg-surface py-20 sm:py-28 px-6 sm:px-8 relative overflow-hidden"
+      >
+        <HalftoneRing
+          halfOnly
+          className="hidden sm:block absolute -left-32 top-1/2 -translate-y-1/2 w-80 h-80 text-secondary opacity-40 pointer-events-none"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+        <Reveal className="max-w-[1080px] mx-auto text-center flex flex-col items-center gap-6">
+          <h2 className="font-display text-3xl sm:text-5xl lg:text-[50px] font-extrabold leading-[1.12] tracking-tight text-primary lowercase text-balance">
+            like stars on earth is a proudly canadian sensory centre built for calm
+          </h2>
+          <p className="font-body text-base sm:text-lg text-on-surface-variant max-w-[720px] leading-relaxed text-pretty">
+            Located in Bedford, Nova Scotia, we provide a purpose-built sensory
+            environment for neurological, emotional, and developmental needs —
+            welcoming children, adults, and seniors of all abilities.
           </p>
+          <div className="pt-2">
+            <Link
+              href="/our-story"
+              className="inline-flex items-center justify-center px-10 py-4 rounded-none bg-secondary text-on-secondary font-label text-xs sm:text-sm font-bold uppercase tracking-[0.18em] hover:bg-secondary-hover transition-all lsoe-grow lsoe-press"
+            >
+              More About Like Stars
+            </Link>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* Band 6: Full-Bleed Overlay + Off-Canvas Drawer */}
+      <HomeBelongBand />
+
+      {/* Band 7: "what we do" 3-Column Sharp Color Cards */}
+      <section id="what-we-do" className="bg-surface py-20 sm:py-24 px-6 sm:px-8">
+        <div className="max-w-[1200px] mx-auto flex flex-col gap-12">
+          <Reveal className="text-center">
+            <h2 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-primary lowercase">
+              what we do
+            </h2>
+          </Reveal>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+            {HOME_PROGRAMS.map((item, idx) => (
+              <Reveal key={item.title} delay={idx * 0.08} className="h-full">
+                <article
+                  className={cn(
+                    "h-full min-h-[480px] rounded-none flex flex-col overflow-hidden lsoe-card",
+                    TONE_CLASSES[item.tone]
+                  )}
+                >
+                  <div className="relative h-56 overflow-hidden">
+                    <Image
+                      src={item.imageSrc}
+                      alt={item.imageAlt}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 33vw"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="p-7 sm:p-8 flex-1 flex flex-col justify-between gap-6">
+                    <div className="flex flex-col gap-3">
+                      <span className="font-label text-xs font-bold uppercase tracking-widest opacity-85">
+                        {item.price}
+                      </span>
+                      <h3 className="font-display text-3xl font-extrabold leading-tight lowercase">
+                        {item.title}
+                      </h3>
+                      <p className="font-body text-sm sm:text-base leading-relaxed">
+                        {item.description}
+                      </p>
+                    </div>
+
+                    <Link
+                      href={item.detailsHref}
+                      className="w-full inline-flex items-center justify-center px-6 py-4 rounded-none bg-primary text-on-primary font-label text-xs font-bold uppercase tracking-[0.18em] hover:bg-primary-hover transition-colors lsoe-press"
+                    >
+                      Learn More
+                    </Link>
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </section>
+
+      {/* Band 8: "what's going on?" Torn-Paper Forest Teal Events & Quick Booking */}
+      <HomeEventsBand />
+
+      {/* Band 9: "how a visit works" Asymmetric Double-Ringed Circular Photo Frames */}
+      <HomeStoriesBand />
+    </main>
   );
 }
