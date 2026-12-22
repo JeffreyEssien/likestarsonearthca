@@ -18,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { StarburstIcon } from "@/components/layout/StarburstIcon";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 import type { DashboardTabId } from "@/data/dashboard";
 import { cn } from "@/lib/cn";
 
@@ -98,13 +98,10 @@ export function DashboardSidebar({
   return (
     <>
       {/* Desktop Left Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-72 shrink-0 bg-primary text-on-primary min-h-dvh p-5 justify-between border-r border-primary-pressed">
+      <aside className="hidden lg:flex lg:flex-col lg:w-72 shrink-0 bg-primary text-on-primary min-h-dvh p-5 justify-between border-r border-primary-pressed lsoe-grain">
         <div className="flex flex-col gap-6">
-          <Link href="/" className="flex items-center gap-2.5 px-2 py-1">
-            <StarburstIcon className="w-8 h-8 text-accent-gold shrink-0" />
-            <span className="font-display text-lg font-bold tracking-tight">
-              Like Stars on Earth
-            </span>
+          <Link href="/" className="px-1 py-1">
+            <BrandLogo variant="on-dark" />
           </Link>
           {renderNavList(false)}
         </div>
@@ -138,9 +135,8 @@ export function DashboardSidebar({
 
       {/* Mobile Top Bar */}
       <header className="lg:hidden sticky top-0 z-30 bg-primary text-on-primary px-4 py-3.5 flex items-center justify-between border-b-2 border-accent-gold">
-        <Link href="/" className="flex items-center gap-2">
-          <StarburstIcon className="w-7 h-7 text-accent-gold" />
-          <span className="font-display text-base font-bold">Like Stars on Earth</span>
+        <Link href="/">
+          <BrandLogo variant="on-dark" />
         </Link>
         <button
           type="button"

@@ -26,10 +26,18 @@ const FEATURED_SESSIONS = [
 export function HomeEventsBand() {
   return (
     <div id="whats-going-on">
-      <TornPaperEdge position="top" fillClass="text-primary" />
+      <TornPaperEdge position="top" />
 
-      <section className="bg-primary text-on-primary py-14 sm:py-20 px-6 sm:px-8">
-        <div className="max-w-[1200px] mx-auto flex flex-col gap-12">
+      <section className="relative bg-primary text-on-primary py-14 sm:py-20 px-6 sm:px-8 overflow-hidden lsoe-grain">
+        <Image
+          src="/textures/halftone-corner.png"
+          alt=""
+          width={300}
+          height={300}
+          aria-hidden="true"
+          className="hidden md:block absolute -top-12 -right-12 w-64 h-64 opacity-20 pointer-events-none select-none rotate-180"
+        />
+        <div className="relative z-10 max-w-[1200px] mx-auto flex flex-col gap-12">
           <Reveal className="text-center flex flex-col items-center gap-3">
             <h2 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight lowercase">
               what&apos;s going on?
@@ -85,7 +93,7 @@ export function HomeEventsBand() {
         </div>
       </section>
 
-      <TornPaperEdge position="bottom" fillClass="text-primary" />
+      <TornPaperEdge position="bottom" />
     </div>
   );
 }

@@ -1,10 +1,15 @@
 import { scryptSync, randomBytes } from "node:crypto";
+import { createDemoClientSeed as buildDemoSeed } from "./demoSeed";
 import type { DatabaseState, DbSessionSlot } from "./types";
 
 export function hashPassword(password: string): string {
   const salt = randomBytes(16).toString("hex");
   const derived = scryptSync(password, salt, 64).toString("hex");
   return `${salt}:${derived}`;
+}
+
+export function createDemoClientSeed() {
+  return buildDemoSeed(hashPassword);
 }
 
 function buildInitialSlots(): DbSessionSlot[] {
@@ -49,9 +54,11 @@ function buildInitialSlots(): DbSessionSlot[] {
 
 export function createSeedState(): DatabaseState {
   const now = new Date().toISOString();
+  const demo = createDemoClientSeed();
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     users: [
+      demo.user,
       {
         id: "user-demo-1",
         fullName: "Jeffrey Essien",
@@ -67,13 +74,13 @@ export function createSeedState(): DatabaseState {
         updatedAt: now,
       },
     ],
-    familyMembers: [],
+    familyMembers: demo.familyMembers,
     slots: buildInitialSlots(),
-    bookings: [],
-    clubEnrollments: [],
-    memberships: [],
-    receipts: [],
-    documents: [],
+    bookings: demo.bookings,
+    clubEnrollments: demo.clubEnrollments,
+    memberships: demo.memberships,
+    receipts: demo.receipts,
+    documents: demo.documents,
     contactMessages: [],
   };
 }

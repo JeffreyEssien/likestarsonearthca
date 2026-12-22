@@ -105,6 +105,13 @@ body {
 .lsoe-angled-left { clip-path: polygon(0 18px, 100% 0, 100% 100%, 0 100%); }
 .lsoe-angled-right { clip-path: polygon(0 0, 100% 18px, 100% 100%, 0 100%); }
 
+/* Subtle tileable bitmap paper grain texture on colored bands */
+.lsoe-grain {
+  background-image: url("/textures/paper-grain.png");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+
 /* Thompson-style animated L-shaped corner bracket on CTA buttons */
 .lsoe-bracket-wrap { position: relative; display: inline-block; }
 .lsoe-bracket-wrap::before,

@@ -2,9 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { StarburstIcon } from "@/components/layout/StarburstIcon";
+import { DemoClientCard } from "@/components/dashboard/DemoClientCard";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 import { Reveal } from "@/components/motion/Reveal";
 import { apiFetch } from "@/lib/api";
+import { DEMO_CLIENT } from "@/lib/demoAccount";
 
 interface SignedOutGateProps {
   onSignedIn: () => void;
@@ -35,14 +37,30 @@ export function SignedOutGate({ onSignedIn }: SignedOutGateProps) {
     }
   };
 
+  const handleDemoLogin = async () => {
+    setError(null);
+    setLoading(true);
+    try {
+      await apiFetch("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({
+          email: DEMO_CLIENT.email,
+          password: DEMO_CLIENT.password,
+        }),
+      });
+      onSignedIn();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to launch demo portal.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <main className="min-h-dvh bg-surface-alt flex flex-col items-center justify-center px-6 py-16">
       <Reveal immediate className="w-full max-w-lg bg-surface border border-outline p-8 sm:p-10 shadow-sm flex flex-col gap-6">
-        <Link href="/" className="inline-flex items-center gap-2.5 w-fit">
-          <StarburstIcon className="w-8 h-8 text-primary" />
-          <span className="font-display text-xl font-bold text-primary lowercase">
-            like stars
-          </span>
+        <Link href="/" className="self-center">
+          <BrandLogo variant="stacked" />
         </Link>
 
         <div className="flex flex-col gap-2">
@@ -57,6 +75,8 @@ export function SignedOutGate({ onSignedIn }: SignedOutGateProps) {
             members.
           </p>
         </div>
+
+        <DemoClientCard loading={loading} onDemoLogin={handleDemoLogin} />
 
         {mode ? (
           <form onSubmit={handleSubmit} className="flex flex-col gap-4 pt-2 border-t border-outline">
@@ -79,7 +99,7 @@ export function SignedOutGate({ onSignedIn }: SignedOutGateProps) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="jeffrey@likestarsonearth.ca"
+                placeholder={DEMO_CLIENT.email}
                 className="border border-outline px-3.5 py-2.5 font-body text-sm text-on-surface font-normal"
               />
             </label>
@@ -91,7 +111,7 @@ export function SignedOutGate({ onSignedIn }: SignedOutGateProps) {
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 8 characters (demo: password123)"
+                placeholder="Minimum 8 characters"
                 className="border border-outline px-3.5 py-2.5 font-body text-sm text-on-surface font-normal"
               />
             </label>
@@ -120,29 +140,36 @@ export function SignedOutGate({ onSignedIn }: SignedOutGateProps) {
             </div>
           </form>
         ) : (
-          <div className="flex flex-col gap-3 pt-2">
+          <div className="flex flex-col gap-3 pt-1">
+            {error && (
+              <p role="alert" className="text-xs font-body text-error font-semibold">
+                {error}
+              </p>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => setMode("signin")}
+                onClick={() => {
+                  setEmail(DEMO_CLIENT.email);
+                  setPassword(DEMO_CLIENT.password);
+                  setMode("signin");
+                }}
                 className="py-3.5 bg-primary text-on-primary font-label text-xs font-semibold uppercase tracking-widest hover:bg-primary-hover cursor-pointer lsoe-press"
               >
                 Sign In
               </button>
               <button
                 type="button"
-                onClick={() => setMode("signup")}
+                onClick={() => {
+                  setEmail("");
+                  setPassword("");
+                  setMode("signup");
+                }}
                 className="py-3.5 bg-secondary text-on-secondary font-label text-xs font-semibold uppercase tracking-widest hover:bg-secondary-hover cursor-pointer lsoe-press"
               >
                 Create Account
               </button>
             </div>
-            <a
-              href="/api/auth/google"
-              className="py-3 border border-outline bg-surface-alt hover:border-primary font-label text-xs font-semibold text-primary text-center"
-            >
-              Continue with Google
-            </a>
             <Link
               href="/"
               className="text-center font-label text-xs font-semibold text-on-surface-variant hover:text-primary pt-2"

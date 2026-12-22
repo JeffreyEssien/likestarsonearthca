@@ -6,7 +6,7 @@ import {
   SITE_INFO,
   SOCIAL_LINKS,
 } from "@/data/navigation";
-import { StarburstIcon } from "./StarburstIcon";
+import { BrandLogo } from "./BrandLogo";
 
 export function Footer() {
   return (
@@ -28,18 +28,15 @@ export function Footer() {
 
       <footer
         id="footer-contact"
-        className="bg-primary text-on-primary pt-8 pb-14 px-6 sm:px-8"
+        className="bg-primary text-on-primary pt-8 pb-14 px-6 sm:px-8 lsoe-grain"
       >
         <div className="max-w-[1200px] mx-auto flex flex-col gap-12">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
             {/* Column 1 (~488px): Brand + White Social Circles + White Rounded Bedford Badge */}
             <div className="md:col-span-5 flex flex-col gap-6">
               <div className="flex items-center gap-4">
-                <Link href="/" className="flex items-center gap-2.5 w-fit">
-                  <StarburstIcon className="w-9 h-9 text-on-primary shrink-0" />
-                  <span className="font-display text-2xl font-extrabold tracking-tight text-on-primary lowercase">
-                    {SITE_INFO.brand}
-                  </span>
+                <Link href="/" className="w-fit">
+                  <BrandLogo variant="on-dark" />
                 </Link>
                 <span className="h-7 w-px bg-white/30" aria-hidden="true" />
                 <span className="font-body text-xs font-semibold text-on-primary uppercase tracking-widest">

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Heart, ShieldCheck, Sparkles } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
+import { StudioTourSection } from "@/components/sections/StudioTourSection";
 import { InnerPageHero } from "@/components/ui/InnerPageHero";
 import { ABOUT_AUDIENCES } from "@/data/about";
 import { cn } from "@/lib/cn";
@@ -46,7 +47,7 @@ export default function AboutPage() {
       />
 
       {/* Forest Teal Split Intro + Right-Aligned Skewed Trapezoid CTAs */}
-      <section className="bg-primary text-on-primary pt-14 pb-28 px-6 sm:px-8">
+      <section className="bg-primary text-on-primary pt-14 pb-28 px-6 sm:px-8 lsoe-grain">
         <div className="max-w-[1200px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <Reveal className="lg:col-span-7 flex flex-col gap-4">
             <span className="font-label text-xs font-bold uppercase tracking-[0.2em] text-accent-gold">
@@ -120,8 +121,11 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {/* Interactive Bedford Studio Tour Poster & Room Preview Modal */}
+      <StudioTourSection />
+
       {/* Mission / Vision / Values angled cards straddling Full-Bleed Inclusion Band */}
-      <section className="relative pt-24 pb-20 px-6 sm:px-8 overflow-hidden">
+      <section className="relative pt-24 pb-20 px-6 sm:px-8 overflow-hidden lsoe-grain">
         <Image src="/images/image_5.png" alt="Inclusive Bedford studio" fill sizes="100vw" className="object-cover" />
         <div className="absolute inset-0 bg-primary/80" aria-hidden="true" />
 

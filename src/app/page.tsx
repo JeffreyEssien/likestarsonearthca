@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { HalftoneRing } from "@/components/layout/StarburstIcon";
 import { Reveal } from "@/components/motion/Reveal";
 import { HomeBelongBand } from "@/components/sections/HomeBelongBand";
 import { HomeEventsBand } from "@/components/sections/HomeEventsBand";
@@ -26,11 +25,15 @@ export default function HomePage() {
         id="here"
         className="bg-surface py-20 sm:py-28 px-6 sm:px-8 relative overflow-hidden"
       >
-        <HalftoneRing
-          halfOnly
-          className="hidden sm:block absolute -left-32 top-1/2 -translate-y-1/2 w-80 h-80 text-secondary opacity-40 pointer-events-none"
+        <Image
+          src="/textures/halftone-ring.png"
+          alt=""
+          width={360}
+          height={360}
+          aria-hidden="true"
+          className="hidden sm:block absolute -left-40 top-1/2 -translate-y-1/2 w-[340px] h-[340px] opacity-80 pointer-events-none select-none"
         />
-        <Reveal className="max-w-[1080px] mx-auto text-center flex flex-col items-center gap-6">
+        <Reveal className="relative z-10 max-w-[1080px] mx-auto text-center flex flex-col items-center gap-6">
           <h2 className="font-display text-3xl sm:text-5xl lg:text-[50px] font-extrabold leading-[1.12] tracking-tight text-primary lowercase text-balance">
             like stars on earth is a proudly canadian sensory centre built for calm
           </h2>

@@ -14,14 +14,13 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   NAV_DROPDOWNS,
-  SITE_INFO,
   type NavSubItem,
 } from "@/data/navigation";
 import { cn } from "@/lib/cn";
+import { BrandLogo } from "./BrandLogo";
 import { MobileNavDrawer } from "./MobileNavDrawer";
 import { NavAuthControl } from "./NavAuthControl";
 import { SignInModal } from "./SignInModal";
-import { StarburstIcon } from "./StarburstIcon";
 
 function SubIcon({ icon }: { icon?: NavSubItem["icon"] }) {
   if (icon === "sparkles") return <Sparkles className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />;
@@ -69,17 +68,8 @@ export function Navbar() {
     <>
       <header ref={headerRef} className="bg-surface sticky top-0 z-30 border-b border-outline/80 shadow-xs">
         <div className="px-4 sm:px-10 py-4 sm:py-5 flex items-center justify-between gap-4 sm:gap-8">
-          <Link href="/" onClick={closeAll} className="flex items-center gap-3 sm:gap-4 shrink-0">
-            <div className="flex items-center gap-2">
-              <StarburstIcon className="w-9 h-9 text-primary shrink-0" />
-              <span className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-primary lowercase">
-                {SITE_INFO.brand}
-              </span>
-            </div>
-            <span className="hidden sm:inline-block h-7 w-px bg-outline" aria-hidden="true" />
-            <span className="hidden sm:inline-block font-body text-xs font-semibold text-primary uppercase tracking-widest">
-              {SITE_INFO.locationShort}
-            </span>
+          <Link href="/" onClick={closeAll} className="shrink-0">
+            <BrandLogo variant="horizontal" showLocation />
           </Link>
 
           {/* Desktop Navigation matching Thompson hover underline + rounded floating dropdowns */}

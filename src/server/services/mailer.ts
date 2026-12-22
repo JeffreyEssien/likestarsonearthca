@@ -1,10 +1,16 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 
-// Local email logger — writes transactional messages to data/email-log.json.
-// Swap the transport below to Resend or SMTP when ready for production.
+// Local email logger — writes transactional messages to data/email-log.json
+// (or /tmp on read-only serverless environments). Swap to Resend/SMTP for live email.
 
-const DATA_DIR = path.join(process.cwd(), "data");
+const IS_SERVERLESS = Boolean(
+  process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.NETLIFY
+);
+const DATA_DIR = IS_SERVERLESS
+  ? path.join(os.tmpdir(), "likestarsonearth-data")
+  : path.join(process.cwd(), "data");
 const EMAIL_LOG_FILE = path.join(DATA_DIR, "email-log.json");
 
 export interface LoggedEmail {

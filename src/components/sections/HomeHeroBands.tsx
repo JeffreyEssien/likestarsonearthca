@@ -1,13 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { HalftoneRing } from "@/components/layout/StarburstIcon";
 import { Reveal } from "@/components/motion/Reveal";
 
 export function HomeHeroBands() {
   return (
     <>
       {/* Band 1: 360px | 25% Photo Left / 75% Lavender Plum Right */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 items-stretch bg-secondary text-on-secondary lg:min-h-[360px] overflow-hidden">
+      <section className="grid grid-cols-1 lg:grid-cols-12 items-stretch bg-secondary text-on-secondary lg:min-h-[360px] overflow-hidden lsoe-grain">
         <div className="lg:col-span-3 relative h-64 lg:h-auto overflow-hidden">
           <Image
             src="/images/image_1.png"
@@ -40,7 +39,7 @@ export function HomeHeroBands() {
       </section>
 
       {/* Band 2: 320px | 75% Deep Forest Teal Left / 25% Photo Right */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 items-stretch bg-primary text-on-primary lg:min-h-[320px] overflow-hidden">
+      <section className="grid grid-cols-1 lg:grid-cols-12 items-stretch bg-primary text-on-primary lg:min-h-[320px] overflow-hidden lsoe-grain">
         <div className="lg:col-span-9 px-6 sm:px-12 lg:px-16 py-12 flex flex-col sm:flex-row items-center justify-between lg:justify-center gap-8 sm:gap-16">
           <Reveal>
             <h2 className="font-display text-3xl sm:text-5xl lg:text-[54px] font-extrabold leading-[1.08] tracking-tight text-on-primary lowercase">
@@ -49,7 +48,14 @@ export function HomeHeroBands() {
           </Reveal>
 
           <Reveal delay={0.08} className="relative flex items-center justify-center shrink-0">
-            <HalftoneRing className="hidden sm:block absolute w-64 h-64 text-secondary pointer-events-none lsoe-halftone-pulse" />
+            <Image
+              src="/textures/halftone-ring-gold.png"
+              alt=""
+              aria-hidden="true"
+              width={280}
+              height={280}
+              className="hidden sm:block absolute w-72 h-72 max-w-none pointer-events-none select-none lsoe-halftone-pulse"
+            />
             <Link
               href="#whats-going-on"
               className="relative inline-flex items-center justify-center w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-secondary text-on-secondary font-body text-base sm:text-lg font-semibold lowercase hover:bg-secondary-hover hover:scale-105 transition-all shadow-md lsoe-press"

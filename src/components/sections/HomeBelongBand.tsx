@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, Plus } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Reveal } from "@/components/motion/Reveal";
+import { BedfordMapCard } from "@/components/sections/BedfordMapCard";
 
 const PILLAR_DRAWERS = [
   {
@@ -144,6 +145,8 @@ export function HomeBelongBand() {
                     </div>
                   ))}
                 </div>
+
+                <BedfordMapCard />
               </div>
 
               <div className="flex flex-wrap gap-3 pt-6 border-t border-outline">

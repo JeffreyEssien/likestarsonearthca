@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Accessibility, RotateCcw, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { VisitPromptBubble } from "@/components/layout/VisitPromptBubble";
 import { cn } from "@/lib/cn";
 
 type TextScale = "default" | "lg" | "xl";
@@ -124,6 +125,8 @@ export function AccessibilityWidget() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        <VisitPromptBubble />
 
         <div className="flex items-center gap-2.5">
           <Link

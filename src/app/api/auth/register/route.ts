@@ -49,7 +49,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "An account with that email already exists." }, { status: 409 });
     }
 
-    await setSessionCookie(created.id);
+    await setSessionCookie(created.id, {
+      fullName: created.fullName,
+      email: created.email,
+    });
     await sendEmail({
       to: created.email,
       subject: "Welcome to Like Stars on Earth",
@@ -57,7 +60,8 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json({ user: created }, { status: 201 });
-  } catch {
-    return NextResponse.json({ error: "Registration failed." }, { status: 400 });
+  } catch (err) {
+    console.error("[LSOE Register] Error:", err);
+    return NextResponse.json({ error: "Registration failed. Please try again." }, { status: 500 });
   }
 }
