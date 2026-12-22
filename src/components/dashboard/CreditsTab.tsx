@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CheckCircle2 } from "lucide-react";
 import { CREDIT_PRICE_CARDS, type PurchaseRecord } from "@/data/dashboard";
 import { cn } from "@/lib/cn";
 
@@ -8,19 +9,27 @@ interface CreditsTabProps {
   playCredits: number;
   hasMembership: boolean;
   purchases: PurchaseRecord[];
-  onBuyBundle: () => void;
-  onBuyMembership: () => void;
+  purchased?: string | null;
 }
 
 export function CreditsTab({
   playCredits,
   hasMembership,
   purchases,
-  onBuyBundle,
-  onBuyMembership,
+  purchased,
 }: CreditsTabProps) {
   return (
     <div className="flex flex-col gap-7">
+      {purchased && (
+        <div role="status" className="bg-surface border border-success p-4 flex items-center gap-3 text-success">
+          <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+          <p className="font-body text-sm text-on-surface">
+            {purchased === "bundle"
+              ? "10-Visit Sensory Play Bundle confirmed! Your 10 Play Credits and receipt have been added below."
+              : "Sensory Play & Exploration Membership is now active! Your receipt has been added below."}
+          </p>
+        </div>
+      )}
       <p className="font-body text-sm text-on-surface-variant max-w-3xl leading-relaxed">
         These are in-app credits on this account for participants to use for
         Sensory Play and Exploration Sessions. A 10-visit bundle gives you 10
@@ -131,13 +140,12 @@ export function CreditsTab({
               before the session and the credit returns automatically.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onBuyBundle}
-            className="w-fit px-7 py-3.5 bg-primary text-on-primary font-label text-xs font-semibold uppercase tracking-widest hover:bg-primary-hover cursor-pointer lsoe-press"
+          <Link
+            href="/checkout?item=bundle"
+            className="w-fit px-7 py-3.5 bg-primary text-on-primary font-label text-xs font-semibold uppercase tracking-widest hover:bg-primary-hover lsoe-press"
           >
-            Buy bundle
-          </button>
+            Buy bundle →
+          </Link>
         </article>
 
         <article className="bg-secondary text-on-secondary p-7 flex flex-col justify-between gap-5 lsoe-card">
@@ -158,15 +166,14 @@ export function CreditsTab({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={onBuyMembership}
-              className="px-7 py-3.5 bg-accent-coral text-on-accent-coral font-label text-xs font-semibold uppercase tracking-widest hover:bg-accent-gold cursor-pointer lsoe-press"
+            <Link
+              href={hasMembership ? "/membership" : "/checkout?item=membership"}
+              className="px-7 py-3.5 bg-accent-coral text-on-accent-coral font-label text-xs font-semibold uppercase tracking-widest hover:bg-accent-gold lsoe-press"
             >
-              {hasMembership ? "Membership Active" : "Buy membership"}
-            </button>
+              {hasMembership ? "Active · Add Sibling →" : "Buy membership →"}
+            </Link>
             <Link href="/membership" className="font-label text-xs underline">
-              Full checkout →
+              Multi-sibling checkout →
             </Link>
           </div>
         </article>

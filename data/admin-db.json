@@ -1,0 +1,64 @@
+{
+  "admins": [
+    {
+      "id": "adm-super-1",
+      "name": "Super Admin",
+      "email": "admin@likestarsonearth.ca",
+      "passwordHash": "750ea3b0ee852894241763aa6002a660:6f50cebe65ea938ba2b15be1387b958c651e969349d17b27f7d2ff7b8ed688984359f964a0d9ce85ba5d17db823f584bb7cd335e46b9623cd0361872a5b608c7",
+      "role": "super",
+      "lastLogin": "Never",
+      "invitedBy": "System",
+      "active": true
+    },
+    {
+      "id": "adm-staff-1",
+      "name": "Assumpta Ikeme",
+      "email": "assumpta@likestarsonearth.ca",
+      "passwordHash": "d0c42d49985356fae0005ce24f295001:9cae73fda4a8775cb30d72763ddc7214260a9d658ee0d26153d8687acd669e4f06fdc4c35ec353e21a8d5845f774c15a9b1e380be5a8450f3a3c27f9bde24222",
+      "role": "admin",
+      "lastLogin": "Never",
+      "invitedBy": "Super Admin",
+      "active": true
+    }
+  ],
+  "invites": [],
+  "sessions": [],
+  "payLinks": [],
+  "ledger": [],
+  "mailLog": [],
+  "auditLog": [],
+  "unsubscribedEmails": [],
+  "promos": [
+    {
+      "id": "prm-welcome10",
+      "code": "WELCOME10",
+      "discountType": "percent",
+      "discountValue": 10,
+      "description": "10% off for new Bedford families",
+      "uses": 0,
+      "active": true,
+      "createdAt": "2026-12-22"
+    }
+  ],
+  "settings": {
+    "hstRate": 0.14,
+    "siblingDiscount": 0.1,
+    "playPrices": {
+      "50": 18,
+      "90": 25,
+      "120": 32
+    },
+    "clubPrices": {
+      "afterSchoolDay": 30,
+      "afterSchoolMonth": 480,
+      "story": 25,
+      "beats": 30,
+      "arts": 30,
+      "lego": 30,
+      "neon": 30
+    },
+    "bundlePrice": 200,
+    "membershipPrice": 49.99
+  },
+  "campaigns": []
+}

@@ -8,9 +8,9 @@ import { TopUtilityBar } from "./TopUtilityBar";
 
 export function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const isDashboard = pathname?.startsWith("/dashboard");
+  const isPortal = pathname?.startsWith("/dashboard") || pathname?.startsWith("/admin");
 
-  if (isDashboard) {
+  if (isPortal) {
     return <div id="top" className="flex-1 flex flex-col">{children}</div>;
   }
 

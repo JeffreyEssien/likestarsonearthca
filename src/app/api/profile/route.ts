@@ -1,14 +1,29 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/server/auth/session";
 import { mutateDb, sanitizeUser } from "@/server/db/store";
+import { isPhpApiEnabled, phpFetch } from "@/server/phpBridge";
+import { mapPhpUser, type PhpUser } from "@/server/phpMappers";
 
 export async function GET() {
+  if (isPhpApiEnabled()) {
+    const res = await phpFetch<{ user?: PhpUser }>("auth/me");
+    if (!res.ok || !res.data?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ user: mapPhpUser(res.data.user) });
+  }
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   return NextResponse.json({ user });
 }
 
 export async function PATCH(request: Request) {
+  if (isPhpApiEnabled()) {
+    const body = (await request.json()) as Record<string, unknown>;
+    const upd = await phpFetch("auth/profile", { method: "PUT", body });
+    if (!upd.ok) return NextResponse.json({ error: upd.error || "Unable to update profile." }, { status: upd.status || 400 });
+    const me = await phpFetch<{ user?: PhpUser }>("auth/me");
+    return NextResponse.json({ user: me.data?.user ? mapPhpUser(me.data.user) : null });
+  }
+
   const current = await getCurrentUser();
   if (!current) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 

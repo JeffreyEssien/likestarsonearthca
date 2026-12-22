@@ -1,9 +1,18 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/server/auth/session";
 import { makeId, mutateDb, readDb } from "@/server/db/store";
+import { isPhpApiEnabled, phpFetch } from "@/server/phpBridge";
 import { sendEmail } from "@/server/services/mailer";
 
 export async function GET() {
+  if (isPhpApiEnabled()) {
+    const res = await phpFetch<{ waiver?: { status?: string } | null; mediaRelease?: { status?: string } | null }>("documents/status");
+    if (!res.ok) return NextResponse.json({ error: "Unauthorized" }, { status: res.status || 401 });
+    return NextResponse.json({
+      waiverStatus: res.data?.waiver?.status ?? "pending",
+      mediaStatus: res.data?.mediaRelease?.status ?? "pending",
+    });
+  }
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const db = await readDb();
@@ -15,6 +24,19 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  if (isPhpApiEnabled()) {
+    const body = (await request.json()) as { docType?: "liability_waiver" | "media_release"; status?: "accepted" | "declined" };
+    const endpoint = body.docType === "liability_waiver" ? "documents/waiver" : "documents/media-release";
+    const today = new Date().toISOString().slice(0, 10);
+    const payload =
+      body.docType === "liability_waiver" && body.status === "accepted"
+        ? { status: "accepted", signature: "Digital Portal Acceptance", signedDate: today }
+        : { status: body.status };
+    const res = await phpFetch(endpoint, { method: "POST", body: payload });
+    if (!res.ok) return NextResponse.json({ error: res.error || "Unable to save document." }, { status: res.status || 400 });
+    return NextResponse.json({ document: { docType: body.docType, status: body.status, updatedAt: new Date().toISOString() } });
+  }
+
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 

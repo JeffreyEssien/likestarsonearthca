@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/server/auth/session";
+import { getCurrentUser, setSessionCookie } from "@/server/auth/session";
 import { makeId, mutateDb, readDb } from "@/server/db/store";
 import { calculateWithHst, mockCloverCharge } from "@/server/services/checkout";
 import { sendEmail } from "@/server/services/mailer";
@@ -16,14 +16,23 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const current = await getCurrentUser();
 
   try {
-    const body = (await request.json()) as { type?: "bundle" | "membership" };
+    const body = (await request.json()) as {
+      type?: "bundle" | "membership";
+      fullName?: string;
+      email?: string;
+    };
     const type = body.type;
     if (type !== "bundle" && type !== "membership") {
       return NextResponse.json({ error: "Invalid purchase type." }, { status: 400 });
+    }
+
+    const email = (current?.email || body.email?.trim() || "").toLowerCase();
+    const fullName = current?.fullName || body.fullName?.trim() || "Participant Family";
+    if (!email) {
+      return NextResponse.json({ error: "Please enter your email address to complete checkout." }, { status: 400 });
     }
 
     const subtotal = type === "bundle" ? 200 : 49.99;
@@ -40,20 +49,36 @@ export async function POST(request: Request) {
     }).format(new Date());
 
     const result = await mutateDb((db) => {
-      const dbUser = db.users.find((u) => u.id === user.id);
-      if (!dbUser) return null;
       const now = new Date().toISOString();
+      let dbUser = current
+        ? db.users.find((u) => u.id === current.id)
+        : db.users.find((u) => u.email.toLowerCase() === email);
+
+      if (!dbUser) {
+        dbUser = {
+          id: makeId("usr"),
+          fullName,
+          email,
+          country: "Canada",
+          city: "Bedford",
+          province: "Nova Scotia",
+          playCredits: 0,
+          createdAt: now,
+          updatedAt: now,
+        };
+        db.users.push(dbUser);
+      }
 
       if (type === "bundle") {
         dbUser.playCredits += 10;
       } else {
-        const existing = db.memberships.find((m) => m.userId === user.id);
+        const existing = db.memberships.find((m) => m.userId === dbUser!.id);
         if (existing) {
           existing.status = "active";
         } else {
           db.memberships.push({
             id: makeId("mem"),
-            userId: user.id,
+            userId: dbUser.id,
             planName: label,
             status: "active",
             quantity: 1,
@@ -65,7 +90,7 @@ export async function POST(request: Request) {
 
       const receipt = {
         id: `RCPT-${Date.now().toString().slice(-5)}`,
-        userId: user.id,
+        userId: dbUser.id,
         transactionId: charge.transactionId,
         item: label,
         subtotal,
@@ -76,25 +101,32 @@ export async function POST(request: Request) {
             ? `$${total.toFixed(2)} (incl. HST)`
             : `$${total.toFixed(2)} bi-weekly (incl. HST)`,
         date: today,
-        method: "Clover Card (Mock)",
+        method: "Clover Card (Test)",
         createdAt: now,
       };
       db.receipts.unshift(receipt);
 
-      const membership = db.memberships.find((m) => m.userId === user.id && m.status === "active") || null;
-      return { playCredits: dbUser.playCredits, membership, receipt };
+      const membership = db.memberships.find((m) => m.userId === dbUser!.id && m.status === "active") || null;
+      return {
+        userId: dbUser.id,
+        fullName: dbUser.fullName,
+        email: dbUser.email,
+        playCredits: dbUser.playCredits,
+        membership,
+        receipt,
+      };
     });
 
-    if (!result) return NextResponse.json({ error: "User not found." }, { status: 404 });
-
+    await setSessionCookie(result.userId, { fullName: result.fullName, email: result.email });
     await sendEmail({
-      to: user.email,
+      to: result.email,
       subject: `Receipt: ${label}`,
       body: `Thank you for purchasing ${label} (${result.receipt.amount}). Transaction: ${charge.transactionId}.`,
     });
 
     return NextResponse.json(result, { status: 201 });
-  } catch {
-    return NextResponse.json({ error: "Purchase failed." }, { status: 400 });
+  } catch (err) {
+    console.error("[LSOE Credits Checkout] Error:", err);
+    return NextResponse.json({ error: "Checkout failed. Please try again." }, { status: 500 });
   }
 }

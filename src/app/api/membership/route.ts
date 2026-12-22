@@ -97,7 +97,7 @@ export async function POST(request: Request) {
       return { userId: dbUser.id, receipt };
     });
 
-    await setSessionCookie(outcome.userId);
+    await setSessionCookie(outcome.userId, { fullName, email });
     await sendEmail({
       to: email,
       subject: "Welcome to Like Stars on Earth Membership",

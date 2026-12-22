@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { makeId, mutateDb } from "@/server/db/store";
+import { isPhpApiEnabled, phpFetch } from "@/server/phpBridge";
 import { sendEmail } from "@/server/services/mailer";
 
 export async function POST(request: Request) {
@@ -18,6 +19,23 @@ export async function POST(request: Request) {
         { error: "Name, email, and message are required." },
         { status: 400 }
       );
+    }
+
+    if (isPhpApiEnabled()) {
+      const res = await phpFetch("contact", {
+        method: "POST",
+        body: {
+          topic: body.topic?.trim() || "General Inquiry",
+          name: body.name.trim(),
+          participantName: body.participantName?.trim() || "",
+          email: body.email.trim(),
+          phone: body.phone?.trim() || "",
+          message: body.message.trim(),
+        },
+        token: null,
+      });
+      if (!res.ok) return NextResponse.json({ error: res.error || "Unable to send message." }, { status: res.status || 400 });
+      return NextResponse.json({ ok: true }, { status: 201 });
     }
 
     const record = await mutateDb((db) => {

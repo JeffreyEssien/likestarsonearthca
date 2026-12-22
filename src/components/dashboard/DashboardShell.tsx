@@ -132,8 +132,7 @@ export function DashboardShell() {
                   playCredits={portal.user.playCredits}
                   hasMembership={portal.hasMembership}
                   purchases={portal.receipts.filter((r) => r.item.includes("Bundle") || r.item.includes("Membership"))}
-                  onBuyBundle={() => void portal.buyBundle()}
-                  onBuyMembership={() => void portal.buyMembership()}
+                  purchased={searchParams.get("purchased")}
                 />
               )}
               {activeTab === "documents" && (

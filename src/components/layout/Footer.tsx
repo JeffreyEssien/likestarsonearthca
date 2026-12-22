@@ -132,6 +132,10 @@ export function Footer() {
             <Link href="/accessibility" className="underline hover:text-accent-gold">
               Accessibility
             </Link>
+            <span aria-hidden="true">|</span>
+            <Link href="/admin" className="underline hover:text-accent-gold">
+              Admin
+            </Link>
           </div>
         </div>
       </footer>

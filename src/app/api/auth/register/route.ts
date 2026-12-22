@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { setSessionCookie } from "@/server/auth/session";
 import { hashPassword } from "@/server/db/seed";
 import { makeId, mutateDb, sanitizeUser } from "@/server/db/store";
+import { isPhpApiEnabled, phpFetch, setPhpTokenCookie } from "@/server/phpBridge";
+import { mapPhpUser, splitFullName, type PhpUser } from "@/server/phpMappers";
 import { sendEmail } from "@/server/services/mailer";
 
 export async function POST(request: Request) {
@@ -21,6 +23,20 @@ export async function POST(request: Request) {
         { error: "Full name, valid email, and password (8+ chars) are required." },
         { status: 400 }
       );
+    }
+
+    if (isPhpApiEnabled()) {
+      const { firstName, lastName } = splitFullName(fullName);
+      const res = await phpFetch<{ token?: string; user?: PhpUser }>("auth/register", {
+        method: "POST",
+        body: { firstName, lastName, email, password, phone: body.phone?.trim() || "" },
+        token: null,
+      });
+      if (!res.ok || !res.data?.token || !res.data?.user) {
+        return NextResponse.json({ error: res.error || "Registration failed." }, { status: res.status || 400 });
+      }
+      await setPhpTokenCookie(res.data.token);
+      return NextResponse.json({ user: mapPhpUser(res.data.user) }, { status: 201 });
     }
 
     const created = await mutateDb((db) => {

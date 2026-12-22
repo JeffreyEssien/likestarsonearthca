@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/server/auth/session";
 import { makeId, mutateDb, readDb } from "@/server/db/store";
+import { isPhpApiEnabled, phpFetch } from "@/server/phpBridge";
+import { mapPhpBookings } from "@/server/phpMappers";
 import { calculateBookingPrice, mockCloverCharge } from "@/server/services/checkout";
 import { sendEmail } from "@/server/services/mailer";
 
@@ -12,6 +14,11 @@ const UNIT_PRICE_MAP: Record<string, number> = {
 };
 
 export async function GET() {
+  if (isPhpApiEnabled()) {
+    const res = await phpFetch<Array<Record<string, unknown>>>("bookings");
+    if (!res.ok) return NextResponse.json({ error: res.error || "Unauthorized" }, { status: res.status || 401 });
+    return NextResponse.json({ bookings: mapPhpBookings(Array.isArray(res.data) ? res.data : []) });
+  }
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const db = await readDb();

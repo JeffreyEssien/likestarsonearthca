@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { setSessionCookie, verifyPassword } from "@/server/auth/session";
 import { readDb, sanitizeUser } from "@/server/db/store";
+import { isPhpApiEnabled, phpFetch, setPhpTokenCookie } from "@/server/phpBridge";
+import { mapPhpUser, type PhpUser } from "@/server/phpMappers";
 
 export async function POST(request: Request) {
   try {
@@ -10,6 +12,19 @@ export async function POST(request: Request) {
 
     if (!email || !password) {
       return NextResponse.json({ error: "Email and password are required." }, { status: 400 });
+    }
+
+    if (isPhpApiEnabled()) {
+      const res = await phpFetch<{ token?: string; user?: PhpUser }>("auth/login", {
+        method: "POST",
+        body: { email, password },
+        token: null,
+      });
+      if (!res.ok || !res.data?.token || !res.data?.user) {
+        return NextResponse.json({ error: res.error || "Invalid email or password." }, { status: res.status || 401 });
+      }
+      await setPhpTokenCookie(res.data.token);
+      return NextResponse.json({ user: mapPhpUser(res.data.user) });
     }
 
     const db = await readDb();

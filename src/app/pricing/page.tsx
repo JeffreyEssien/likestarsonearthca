@@ -104,7 +104,7 @@ export default function PricingPage() {
                   </p>
                 </div>
                 <Link
-                  href="/dashboard?tab=membership"
+                  href="/checkout?item=bundle"
                   className="w-full sm:w-fit inline-flex items-center justify-center px-8 py-4 bg-primary text-on-primary font-label text-xs font-semibold uppercase tracking-widest hover:bg-primary-hover lsoe-press"
                 >
                   Buy 10-Visit Bundle
