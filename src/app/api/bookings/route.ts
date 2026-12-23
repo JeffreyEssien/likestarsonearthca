@@ -57,6 +57,37 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Contact email is required." }, { status: 400 });
     }
 
+    if (isPhpApiEnabled()) {
+      const sessRes = await phpFetch<Array<Record<string, unknown>>>("sessions", { token: null });
+      const sessions = Array.isArray(sessRes.data) ? sessRes.data : [];
+      const phpProg = programId === "enrichment-club" ? "enrichment" : programId === "therapeutic-support" ? "supported-care" : "sensory-play";
+      const match = sessions.find((s) => String(s.program) === phpProg) || sessions[0];
+      if (!match) {
+        return NextResponse.json({ error: "No active sessions available in test database." }, { status: 400 });
+      }
+      const digits = (body.contactPhone || "").replace(/\D/g, "");
+      const emergencyContact = digits.length >= 10 ? `${contactName} ${body.contactPhone}` : `${contactName} (902) 412-9400`;
+      const playMinutes = durationLabel.includes("50") ? 50 : durationLabel.includes("120") ? 120 : 90;
+      const phpRes = await phpFetch<{ booking?: Record<string, unknown> }>("bookings", {
+        method: "POST",
+        body: {
+          sessionId: Number(match.id),
+          userName: contactName,
+          userEmail: contactEmail,
+          emergencyContact,
+          specialNeeds: body.sensoryNotes?.trim() || "",
+          participantCount: participants,
+          playMinutes,
+          payInPerson: true,
+        },
+      });
+      if (!phpRes.ok || !phpRes.data?.booking) {
+        return NextResponse.json({ error: phpRes.error || "Please sign in first to book on the test database." }, { status: phpRes.status || 400 });
+      }
+      const mapped = mapPhpBookings([phpRes.data.booking])[0];
+      return NextResponse.json({ booking: mapped, receipt: { id: `BKG-${mapped.id}`, amount: mapped.paymentLabel, date: mapped.dateLabel }, remainingCredits: 0 }, { status: 201 });
+    }
+
     const unitPrice = UNIT_PRICE_MAP[durationLabel] ?? 25;
     const pricing = calculateBookingPrice(programId, unitPrice, participants);
     const today = new Intl.DateTimeFormat("en-CA", {

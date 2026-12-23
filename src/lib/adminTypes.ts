@@ -1,3 +1,5 @@
+import type { CmsMediaItem, SiteContent } from "./siteContentTypes";
+
 export type AdminRole = "super" | "admin";
 
 export type AdminTabId =
@@ -10,6 +12,7 @@ export type AdminTabId =
   | "promos"
   | "clubs"
   | "marketing"
+  | "content"
   | "website"
   | "mail"
   | "access"
@@ -186,4 +189,6 @@ export interface AdminDatabaseState {
   invites: AdminInvite[];
   campaigns: AdminCampaign[];
   unsubscribedEmails: string[];
+  siteContent?: Partial<SiteContent>;
+  mediaLibrary?: CmsMediaItem[];
 }

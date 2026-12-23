@@ -17,6 +17,7 @@ import {
   type NavSubItem,
 } from "@/data/navigation";
 import { cn } from "@/lib/cn";
+import { useSiteContent } from "@/components/providers/SiteContentProvider";
 import { BrandLogo } from "./BrandLogo";
 import { MobileNavDrawer } from "./MobileNavDrawer";
 import { NavAuthControl } from "./NavAuthControl";
@@ -31,6 +32,8 @@ function SubIcon({ icon }: { icon?: NavSubItem["icon"] }) {
 
 export function Navbar() {
   const pathname = usePathname();
+  const { content } = useSiteContent();
+  const { brand } = content;
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
@@ -82,7 +85,7 @@ export function Navbar() {
                 pathname === "/" ? "text-secondary" : "text-primary hover:text-secondary"
               )}
             >
-              Home
+              {brand.navHomeLabel}
             </Link>
 
             {NAV_DROPDOWNS.map((group) => {
@@ -133,14 +136,14 @@ export function Navbar() {
               href="/careers"
               className={cn("lsoe-nav-link font-label text-sm font-bold", pathname === "/careers" ? "text-secondary" : "text-primary hover:text-secondary")}
             >
-              Careers
+              {brand.navCareersLabel}
             </Link>
 
             <Link
               href="/book"
               className={cn("lsoe-nav-link font-label text-sm font-bold", pathname === "/book" ? "text-secondary" : "text-primary hover:text-secondary")}
             >
-              Book Today
+              {brand.navBookLabel}
             </Link>
 
             <div className="flex items-center gap-3 pl-2 border-l border-outline">

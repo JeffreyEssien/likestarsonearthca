@@ -33,6 +33,8 @@ function hydrateDefaults(parsed: Partial<AdminDatabaseState>): AdminDatabaseStat
     campaigns: Array.isArray(parsed.campaigns) ? parsed.campaigns : [],
     unsubscribedEmails: Array.isArray(parsed.unsubscribedEmails) ? parsed.unsubscribedEmails : [],
     settings: parsed.settings || seed.settings,
+    siteContent: parsed.siteContent,
+    mediaLibrary: Array.isArray(parsed.mediaLibrary) ? parsed.mediaLibrary : [],
   };
 }
 

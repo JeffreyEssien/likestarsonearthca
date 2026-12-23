@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getAdminActor } from "@/server/auth/adminAuth";
 import { mutateAdminDb, readAdminDb, recordAudit } from "@/server/db/adminStore";
 import { readDb } from "@/server/db/store";
+import { fetchPhpAdminReports } from "@/server/phpAdminReports";
+import { isPhpApiEnabled } from "@/server/phpBridge";
 
 export async function GET(request: Request) {
   const actor = await getAdminActor();
@@ -13,6 +15,11 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const preset = url.searchParams.get("preset") || "month";
   const pillar = url.searchParams.get("pillar") || "all";
+
+  if (isPhpApiEnabled()) {
+    const phpRep = await fetchPhpAdminReports(preset, pillar);
+    if (phpRep) return NextResponse.json(phpRep);
+  }
 
   const [adminDb, appDb] = await Promise.all([readAdminDb(), readDb()]);
   const hstRate = adminDb.settings.hstRate || 0.14;

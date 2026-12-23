@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft, BarChart3, Calendar, Clock, CreditCard, FileSearch,
-  Globe, Home, Link2, LogOut, Mail, Megaphone, Menu, Shield, Sparkles, Tag, Users, X,
+  Globe, Home, Image as ImageIcon, Link2, LogOut, Mail, Megaphone, Menu, Shield, Sparkles, Tag, Users, X,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
@@ -63,7 +63,8 @@ export function AdminSidebar({
       items: [
         { id: "clubs", label: "Clubs", icon: Sparkles },
         { id: "marketing", label: "Email Marketing", icon: Megaphone },
-        { id: "website", label: "Website & Pricing", icon: Globe, superOnly: true },
+        { id: "content", label: "Text & Images", icon: ImageIcon, superOnly: true },
+        { id: "website", label: "Pricing & Tax", icon: Globe, superOnly: true },
         { id: "mail", label: "Email Log", icon: Mail },
       ],
     },

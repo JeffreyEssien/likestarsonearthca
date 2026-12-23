@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser, setSessionCookie } from "@/server/auth/session";
 import { makeId, mutateDb } from "@/server/db/store";
 import { calculateWithHst, mockCloverCharge } from "@/server/services/checkout";
+import { isPhpApiEnabled, phpFetch } from "@/server/phpBridge";
 import { sendEmail } from "@/server/services/mailer";
 
 export async function POST(request: Request) {
@@ -25,6 +26,34 @@ export async function POST(request: Request) {
       current?.fullName ||
       "Member Family";
     const quantity = Math.max(1, Math.min(5, Number(body.quantity || 1)));
+
+    if (isPhpApiEnabled()) {
+      const res = await phpFetch<{ purchase?: { id: string; amountPaid: number; transactionId?: string } }>(
+        "purchases/test",
+        { method: "POST", body: { kind: "membership", quantity } }
+      );
+      if (!res.ok) {
+        return NextResponse.json(
+          { error: res.error || "Please sign in first to enroll in membership on the test database." },
+          { status: res.status || 401 }
+        );
+      }
+      const p = res.data?.purchase;
+      return NextResponse.json(
+        {
+          ok: true,
+          receipt: {
+            id: `PUR-${p?.id || "MEM"}`,
+            transactionId: p?.transactionId || "TEST-DB",
+            item: `Sensory Play & Exploration Membership (${quantity}x)`,
+            amount: `$${Number(p?.amountPaid || 0).toFixed(2)} bi-weekly (Test DB)`,
+            date: new Date().toISOString().slice(0, 10),
+            method: "Test DB Checkout",
+          },
+        },
+        { status: 201 }
+      );
+    }
 
     if (!email) {
       return NextResponse.json({ error: "Email address is required." }, { status: 400 });

@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { DEMO_CLIENT } from "@/lib/demoAccount";
 import { setSessionCookie, verifyPassword } from "@/server/auth/session";
 import { readDb, sanitizeUser } from "@/server/db/store";
 import { isPhpApiEnabled, phpFetch, setPhpTokenCookie } from "@/server/phpBridge";
-import { mapPhpUser, type PhpUser } from "@/server/phpMappers";
+import { mapPhpUser, splitFullName, type PhpUser } from "@/server/phpMappers";
 
 export async function POST(request: Request) {
   try {
@@ -15,11 +16,22 @@ export async function POST(request: Request) {
     }
 
     if (isPhpApiEnabled()) {
-      const res = await phpFetch<{ token?: string; user?: PhpUser }>("auth/login", {
+      let res = await phpFetch<{ token?: string; user?: PhpUser }>("auth/login", {
         method: "POST",
         body: { email, password },
         token: null,
       });
+
+      // Auto-provision the 1-click Demo Client account in the isolated test DB if it doesn't exist yet
+      if ((!res.ok || !res.data?.token) && email === DEMO_CLIENT.email && password === DEMO_CLIENT.password) {
+        const { firstName, lastName } = splitFullName(DEMO_CLIENT.fullName);
+        res = await phpFetch<{ token?: string; user?: PhpUser }>("auth/register", {
+          method: "POST",
+          body: { email, password, firstName, lastName, phone: "(902) 555-0148" },
+          token: null,
+        });
+      }
+
       if (!res.ok || !res.data?.token || !res.data?.user) {
         return NextResponse.json({ error: res.error || "Invalid email or password." }, { status: res.status || 401 });
       }
@@ -33,10 +45,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
     }
 
-    await setSessionCookie(user.id, {
-      fullName: user.fullName,
-      email: user.email,
-    });
+    await setSessionCookie(user.id, { fullName: user.fullName, email: user.email });
     return NextResponse.json({ user: sanitizeUser(user) });
   } catch {
     return NextResponse.json({ error: "Unable to sign in." }, { status: 400 });

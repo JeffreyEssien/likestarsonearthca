@@ -22,14 +22,15 @@ import { PayLinksTab } from "./PayLinksTab";
 import { PeopleTab } from "./PeopleTab";
 import { PromosTab } from "./PromosTab";
 import { ReportsTab } from "./ReportsTab";
+import { SiteContentTab } from "./SiteContentTab";
 import { TimesTab } from "./TimesTab";
 import { useAdminData } from "./useAdminData";
 import { WebsiteSettingsTab } from "./WebsiteSettingsTab";
 
-const SUPER_ONLY_TABS: AdminTabId[] = ["credits", "promos", "website", "access", "audit", "reports"];
+const SUPER_ONLY_TABS: AdminTabId[] = ["credits", "promos", "content", "website", "access", "audit", "reports"];
 const VALID_TABS: AdminTabId[] = [
   "home", "times", "bookings", "people", "credits", "paylinks", "promos",
-  "clubs", "marketing", "website", "mail", "access", "audit", "reports",
+  "clubs", "marketing", "content", "website", "mail", "access", "audit", "reports",
 ];
 
 const TAB_TITLES: Record<AdminTabId, string> = {
@@ -42,7 +43,8 @@ const TAB_TITLES: Record<AdminTabId, string> = {
   promos: "Promo Codes",
   clubs: "Enrichment Clubs",
   marketing: "Email Marketing",
-  website: "Website & Pricing",
+  content: "Text & Images CMS",
+  website: "Pricing & Tax Settings",
   mail: "Email Log & SMTP",
   access: "Admin Access",
   audit: "Audit Log",
@@ -176,6 +178,7 @@ export function AdminShell() {
               {activeTab === "promos" && <PromosTab promos={data.promos} onChanged={handleChanged} />}
               {activeTab === "clubs" && data.overview && <ClubsAdminTab clubMembers={data.overview.clubMembers} />}
               {activeTab === "marketing" && <MarketingTab data={data.marketing} actorEmail={data.admin.email} onChanged={handleChanged} />}
+              {activeTab === "content" && <SiteContentTab onSaved={handleChanged} />}
               {activeTab === "website" && <WebsiteSettingsTab initialSettings={data.settings} onSaved={handleChanged} />}
               {activeTab === "mail" && <MailLogTab transport={data.mailData.transport} mailLog={data.mailData.mailLog} onChanged={handleChanged} />}
               {activeTab === "access" && <AccessTab admins={data.accessData.admins} invites={data.accessData.invites} onChanged={handleChanged} />}

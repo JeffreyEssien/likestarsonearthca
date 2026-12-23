@@ -3,6 +3,7 @@ import { Inter, Poppins } from "next/font/google";
 import { AccessibilityWidget } from "@/components/layout/AccessibilityWidget";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { ScrollProgressBar } from "@/components/motion/ScrollProgressBar";
+import { SiteContentProvider } from "@/components/providers/SiteContentProvider";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -38,9 +39,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${poppins.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-surface text-on-surface font-body">
-        <ScrollProgressBar />
-        <SiteChrome>{children}</SiteChrome>
-        <AccessibilityWidget />
+        <SiteContentProvider>
+          <ScrollProgressBar />
+          <SiteChrome>{children}</SiteChrome>
+          <AccessibilityWidget />
+        </SiteContentProvider>
       </body>
     </html>
   );

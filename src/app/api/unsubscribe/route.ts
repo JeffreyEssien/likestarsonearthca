@@ -1,22 +1,27 @@
 import { mutateAdminDb, recordAudit } from "@/server/db/adminStore";
+import { isPhpApiEnabled, phpFetch } from "@/server/phpBridge";
 
 export async function GET(request: Request) {
   const email = new URL(request.url).searchParams.get("email")?.trim().toLowerCase() || "";
   if (email && email.includes("@")) {
-    await mutateAdminDb((db) => {
-      if (!db.unsubscribedEmails.includes(email)) {
-        db.unsubscribedEmails.push(email);
-        recordAudit(db, {
-          actor: email,
-          actorRole: "family",
-          category: "record",
-          action: "casl_unsubscribed",
-          target: email,
-          detail: "One-click unsubscribe from marketing email",
-          source: "Unsubscribe Link",
-        });
-      }
-    });
+    if (isPhpApiEnabled()) {
+      await phpFetch("mail/unsubscribe", { method: "POST", body: { email }, token: null });
+    } else {
+      await mutateAdminDb((db) => {
+        if (!db.unsubscribedEmails.includes(email)) {
+          db.unsubscribedEmails.push(email);
+          recordAudit(db, {
+            actor: email,
+            actorRole: "family",
+            category: "record",
+            action: "casl_unsubscribed",
+            target: email,
+            detail: "One-click unsubscribe from marketing email",
+            source: "Unsubscribe Link",
+          });
+        }
+      });
+    }
   }
 
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Unsubscribed — Like Stars on Earth</title></head>

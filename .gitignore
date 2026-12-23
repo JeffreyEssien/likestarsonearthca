@@ -38,7 +38,7 @@ yarn-error.log*
 /data/db.json
 /data/admin-db.json
 /data/email-log.json
-/public/uploads/campaigns/
+/public/uploads/
 
 # vercel
 .vercel

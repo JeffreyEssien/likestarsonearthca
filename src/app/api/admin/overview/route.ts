@@ -3,10 +3,17 @@ import type { AdminBooking, AdminSession } from "@/lib/adminTypes";
 import { getAdminActor } from "@/server/auth/adminAuth";
 import { readAdminDb } from "@/server/db/adminStore";
 import { readDb } from "@/server/db/store";
+import { fetchPhpAdminOverview } from "@/server/phpAdminOverview";
+import { isPhpApiEnabled } from "@/server/phpBridge";
 
 export async function GET() {
   const actor = await getAdminActor();
   if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  if (isPhpApiEnabled()) {
+    const overview = await fetchPhpAdminOverview();
+    return NextResponse.json(overview);
+  }
 
   const [adminDb, appDb] = await Promise.all([readAdminDb(), readDb()]);
 

@@ -5,10 +5,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useSiteContent } from "@/components/providers/SiteContentProvider";
 
 export function VisitPromptBubble() {
   const [dismissed, setDismissed] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+  const { content } = useSiteContent();
+  const { brand } = content;
 
   return (
     <div className="flex items-center gap-2.5">
@@ -25,7 +28,7 @@ export function VisitPromptBubble() {
               href="/contact"
               className="bg-surface text-on-surface border border-outline shadow-lg rounded-full px-4 py-2 font-body text-xs font-medium hover:border-primary transition-colors lsoe-press"
             >
-              Hey there 👋 Questions about your visit?
+              {brand.visitPromptText}
             </Link>
             <button
               type="button"
@@ -45,8 +48,8 @@ export function VisitPromptBubble() {
         className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface border-2 border-primary shadow-md hover:-translate-y-0.5 transition-all lsoe-press overflow-hidden"
       >
         <Image
-          src="/logo-mark.png"
-          alt="Like Stars on Earth"
+          src={brand.logoMarkUrl}
+          alt={brand.brandFull}
           width={32}
           height={22}
           className="object-contain"
