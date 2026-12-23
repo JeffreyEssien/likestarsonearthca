@@ -11,6 +11,7 @@ import { CampaignPreviewPane } from "./CampaignPreviewPane";
 
 export interface MarketingDataDto {
   resendConfigured: boolean;
+  customSmtpConnected?: boolean;
   fromAddress: string;
   segments: Record<CampaignAudience, number>;
   subscribers: MarketingSubscriberDto[];
@@ -110,12 +111,14 @@ export function MarketingTab({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className={cn("border px-4 py-3 text-xs font-body flex flex-wrap items-center justify-between gap-2", data.resendConfigured ? "bg-accent-teal/15 border-accent-teal/30 text-primary" : "bg-accent-gold/20 border-accent-gold text-on-surface")}>
+      <div className={cn("border px-4 py-3 text-xs font-body flex flex-wrap items-center justify-between gap-2", data.resendConfigured || data.customSmtpConnected ? "bg-accent-teal/15 border-accent-teal/30 text-primary" : "bg-accent-gold/20 border-accent-gold text-on-surface")}>
         <span>
           <strong>Delivery mode:</strong>{" "}
           {data.resendConfigured
             ? `Live Resend API active (sending from ${data.fromAddress})`
-            : "JSON Test Log Mode — renders full responsive HTML & logs every send. Add RESEND_API_KEY to deliver live."}
+            : data.customSmtpConnected
+              ? `Live Custom Mailbox connected (${data.fromAddress} via Namecheap SMTP)`
+              : "JSON Test Log Mode — renders full responsive HTML & logs every send. Add RESEND_API_KEY or LSOE_PHP_API_URL to deliver live."}
         </span>
         <span className="font-label font-bold uppercase text-primary">CASL Unsubscribe Included</span>
       </div>

@@ -170,6 +170,12 @@ export function SignedOutGate({ onSignedIn }: SignedOutGateProps) {
                 Create Account
               </button>
             </div>
+            <a
+              href="/api/auth/google"
+              className="py-3 border border-outline bg-surface-alt hover:border-primary font-label text-xs font-semibold text-primary text-center transition-colors lsoe-press"
+            >
+              Continue with Google
+            </a>
             <Link
               href="/"
               className="text-center font-label text-xs font-semibold text-on-surface-variant hover:text-primary pt-2"

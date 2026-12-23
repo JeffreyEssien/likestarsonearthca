@@ -1,5 +1,6 @@
 import type { CampaignAudience, CampaignCtaLink } from "@/lib/adminTypes";
 import type { DatabaseState } from "@/server/db/types";
+import { isPhpApiEnabled, phpFetch } from "@/server/phpBridge";
 
 export function resolveAudienceRecipients(
   audience: CampaignAudience,
@@ -121,7 +122,12 @@ export async function sendCampaignBatch(params: {
   const logs: Array<{ to: string; ok: boolean; error: string }> = [];
   for (const r of params.recipients) {
     const html = buildCampaignHtml({ ...params, recipientEmail: r.email });
-    const sent = await deliverCampaignMessage({ to: r.email, subject: params.subject, html });
+    const sent = await deliverCampaignMessage({
+      to: r.email,
+      subject: params.subject,
+      text: `${params.headline}\n\n${params.body}`,
+      html,
+    });
     provider = sent.provider;
     if (sent.ok) delivered += 1;
     logs.push({ to: r.email, ok: sent.ok, error: sent.error });
@@ -132,34 +138,53 @@ export async function sendCampaignBatch(params: {
 export async function deliverCampaignMessage(params: {
   to: string;
   subject: string;
+  text?: string;
   html: string;
 }): Promise<{ ok: boolean; provider: string; error: string }> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.EMAIL_FROM?.trim() || "Like Stars on Earth <hello@likestarsonearth.ca>";
 
-  if (!apiKey) {
-    return { ok: true, provider: "json-test-log", error: "" };
+  if (apiKey) {
+    try {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ from, to: [params.to], subject: params.subject, html: params.html }),
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        return { ok: false, provider: "resend", error: txt.slice(0, 240) };
+      }
+      return { ok: true, provider: "resend", error: "" };
+    } catch (err) {
+      return { ok: false, provider: "resend", error: err instanceof Error ? err.message : "Network error" };
+    }
   }
 
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ from, to: [params.to], subject: params.subject, html: params.html }),
-    });
-    if (!res.ok) {
-      const txt = await res.text();
-      return { ok: false, provider: "resend", error: txt.slice(0, 240) };
-    }
-    return { ok: true, provider: "resend", error: "" };
-  } catch (err) {
+  if (isPhpApiEnabled()) {
+    const res = await phpFetch<{ success?: boolean; from?: string; via?: string; error?: string }>(
+      "mail/marketing",
+      {
+        method: "POST",
+        body: {
+          to: params.to,
+          subject: params.subject,
+          text: params.text || params.subject,
+          html: params.html,
+          kind: "marketing_campaign",
+        },
+      }
+    );
+    const ok = Boolean(res.ok && res.data?.success);
     return {
-      ok: false,
-      provider: "resend",
-      error: err instanceof Error ? err.message : "Network error",
+      ok,
+      provider: res.data?.from ? `smtp:${res.data.from}` : "namecheap-smtp",
+      error: ok ? String(res.data?.via || "") : String(res.data?.error || res.error || "SMTP send failed"),
     };
   }
+
+  return { ok: true, provider: "json-test-log", error: "" };
 }

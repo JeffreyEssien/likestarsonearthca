@@ -3,6 +3,7 @@ import type { AdminCampaign, CampaignAudience, CampaignCtaLink } from "@/lib/adm
 import { getAdminActor } from "@/server/auth/adminAuth";
 import { mutateAdminDb, readAdminDb, recordAudit, recordMail } from "@/server/db/adminStore";
 import { readDb } from "@/server/db/store";
+import { isPhpApiEnabled } from "@/server/phpBridge";
 import {
   buildCampaignHtml,
   deliverCampaignMessage,
@@ -36,6 +37,7 @@ export async function GET() {
 
   return NextResponse.json({
     resendConfigured: Boolean(process.env.RESEND_API_KEY?.trim()),
+    customSmtpConnected: isPhpApiEnabled(),
     fromAddress: process.env.EMAIL_FROM?.trim() || "hello@likestarsonearth.ca",
     segments,
     subscribers,

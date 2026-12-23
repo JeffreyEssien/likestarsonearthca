@@ -47,9 +47,9 @@ export function VisitPromptBubble() {
         <Image
           src="/logo-mark.png"
           alt="Like Stars on Earth"
-          width={38}
-          height={17}
-          className="object-contain px-1"
+          width={32}
+          height={22}
+          className="object-contain"
         />
       </Link>
     </div>

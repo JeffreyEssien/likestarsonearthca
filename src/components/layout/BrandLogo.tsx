@@ -19,10 +19,10 @@ export function BrandLogo({
         <Image
           src="/logo.png"
           alt={SITE_INFO.brandFull}
-          width={200}
-          height={170}
+          width={140}
+          height={140}
           priority
-          className="h-auto w-36 sm:w-44"
+          className="h-auto w-28 sm:w-32"
         />
       </div>
     );
@@ -36,8 +36,8 @@ export function BrandLogo({
             src="/logo-mark.png"
             alt=""
             aria-hidden="true"
-            width={52}
-            height={23}
+            width={36}
+            height={25}
             className="h-6 w-auto"
           />
         </span>
@@ -60,8 +60,8 @@ export function BrandLogo({
           src="/logo-mark.png"
           alt=""
           aria-hidden="true"
-          width={72}
-          height={32}
+          width={48}
+          height={33}
           priority
           className="h-8 sm:h-9 w-auto shrink-0"
         />

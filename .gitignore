@@ -36,7 +36,9 @@ yarn-error.log*
 
 # local JSON store & email log
 /data/db.json
+/data/admin-db.json
 /data/email-log.json
+/public/uploads/campaigns/
 
 # vercel
 .vercel

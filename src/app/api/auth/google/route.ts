@@ -2,23 +2,24 @@ import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { setSessionCookie } from "@/server/auth/session";
+import { getRequestOrigin } from "@/server/auth/requestOrigin";
 import { makeId, mutateDb } from "@/server/db/store";
 
 const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 
 export async function GET(request: Request) {
-  const origin = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const origin = getRequestOrigin(request);
+  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
 
-  // Live Google OAuth 2.0 flow when credentials are present in .env
+  // Live Google OAuth 2.0 flow when credentials are configured
   if (clientId && clientSecret) {
     const state = randomBytes(16).toString("hex");
     const cookieStore = await cookies();
     cookieStore.set("lsoe_oauth_state", state, {
       httpOnly: true,
       sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
+      secure: origin.startsWith("https://"),
       path: "/",
       maxAge: 600,
     });
@@ -35,27 +36,27 @@ export async function GET(request: Request) {
     return NextResponse.redirect(`${GOOGLE_AUTH_URL}?${params.toString()}`);
   }
 
-  // Dev fallback while GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET are not yet configured
-  const userId = await mutateDb((db) => {
-    const existing = db.users.find((u) => u.email === "jeffrey@likestarsonearth.ca");
-    if (existing) return existing.id;
+  // Fallback preview sign-in (stays on current host — never redirects to old domain)
+  const demo = await mutateDb((db) => {
+    const existing = db.users.find((u) => u.email.toLowerCase() === "demo@likestarsonearth.ca");
+    if (existing) return { id: existing.id, fullName: existing.fullName, email: existing.email };
     const now = new Date().toISOString();
     const created = {
       id: makeId("usr"),
-      fullName: "Jeffrey Essien",
-      email: "jeffrey@likestarsonearth.ca",
+      fullName: "Maya MacLeod",
+      email: "demo@likestarsonearth.ca",
       googleId: "google-demo-sub",
       country: "Canada",
       city: "Bedford",
       province: "Nova Scotia",
-      playCredits: 0,
+      playCredits: 3,
       createdAt: now,
       updatedAt: now,
     };
     db.users.push(created);
-    return created.id;
+    return { id: created.id, fullName: created.fullName, email: created.email };
   });
 
-  await setSessionCookie(userId);
+  await setSessionCookie(demo.id, { fullName: demo.fullName, email: demo.email });
   return NextResponse.redirect(`${origin}/dashboard`);
 }
